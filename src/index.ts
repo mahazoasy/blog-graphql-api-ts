@@ -7,29 +7,33 @@ import { userLoader } from './dataloaders/userLoader.js';
 import * as db from './db.js';
 import type { AppContext } from './types/context.js';
 
-const server = new ApolloServer<AppContext>({
-  typeDefs,
-  resolvers
-});
+async function startServer() {
+  const server = new ApolloServer<AppContext>({
+    typeDefs,
+    resolvers,
+  });
 
-const { url } = await startStandaloneServer(server, {
-  context: async ({ req }): Promise<AppContext> => {
-    const token = req.headers.authorization?.split(' ')[1];
-    let user = null;
-    if (token) {
-      const decoded = verifyToken(token);
-      if (decoded) {
-        user = { id: decoded.id, email: decoded.email };
+  const { url } = await startStandaloneServer(server, {
+    context: async ({ req }) => {
+      const token = req.headers.authorization?.split(' ')[1];
+      let user = null;
+      if (token) {
+        const decoded = verifyToken(token);
+        if (decoded) {
+          user = { id: decoded.id, email: decoded.email };
+        }
       }
-    }
-    return {
-      db,
-      user,
-      loaders: {
-        userLoader: userLoader()
-      }
-    };
-  }
-});
+      return {
+        db,
+        user,
+        loaders: {
+          userLoader: userLoader(),
+        },
+      };
+    },
+  });
 
-console.log(`🚀 Serveur TypeScript prêt à ${url}`);
+  console.log(`🚀 Serveur TypeScript prêt à ${url}`);
+}
+
+startServer();
